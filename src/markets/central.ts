@@ -1,14 +1,9 @@
-import type { Urls } from "@/utils/urls";
-import { By, until, WebDriver, WebElement } from "selenium-webdriver";
+import { Market } from "@/interfaces/market";
+import type { Product } from "@/interfaces/product";
+import { By, until, WebElement } from "selenium-webdriver";
 
-interface Product {
-  name: string;
-  price: string;
-  unit: string;
-}
-
-export class Central {
-  constructor(private webdriver: WebDriver, private urls: Urls) {}
+export class Central extends Market {
+  private count = 0;
 
   public async execute(): Promise<Product[]> {
     const products: Product[] = [];
@@ -27,29 +22,31 @@ export class Central {
         console.log(`Produto: ${name}, Preço: ${price}, Unidade: ${unit}`);
       } catch (error) {
         console.error(`Erro ao processar ${url}:`, error);
+      } finally {
+        this.count++;
       }
     }
 
     return products;
   }
 
-  private async goTo(url: string): Promise<void> {
+  protected async goTo(url: string): Promise<void> {
     await this.webdriver.get(url);
   }
 
-  private async getProductName(): Promise<string> {
+  protected async getProductName(): Promise<string> {
     const element = await this.waitForElement(
       By.css(".text-lg.font-normal.ng-star-inserted")
     );
     return element.getText();
   }
 
-  private async getProductPrice(): Promise<string> {
+  protected async getProductPrice(): Promise<string> {
     const element = await this.waitForElement(By.css('[data-cy="preco"]'));
     return element.getText();
   }
 
-  private async getProductUnit(): Promise<string> {
+  protected async getProductUnit(): Promise<string> {
     const element = await this.waitForElement(By.css('[data-cy="unidade"]'));
     return element.getText();
   }

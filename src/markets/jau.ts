@@ -1,23 +1,10 @@
+import { Market } from "@/interfaces/market";
+import type { Product } from "@/interfaces/product";
 import { sleep } from "@/utils/sleep";
-import type { Urls } from "@/utils/urls";
-import { By, until, WebDriver, WebElement } from "selenium-webdriver";
+import { By, until, WebElement } from "selenium-webdriver";
 
-interface Product {
-  name: string;
-  price: string;
-  unit: string;
-}
-
-export class Jau {
-  constructor(
-    private webdriver: WebDriver,
-    private urls: Urls,
-    public count = 0
-  ) {
-    this.webdriver = webdriver;
-    this.urls = urls;
-    this.count = 0;
-  }
+export class Jau extends Market {
+  private count = 0;
 
   public async execute(): Promise<Product[]> {
     const products: Product[] = [];
@@ -44,7 +31,7 @@ export class Jau {
     return products;
   }
 
-  private async goTo(url: string): Promise<void> {
+  protected async goTo(url: string): Promise<void> {
     await this.webdriver.get(url);
 
     if (this.count === 0) {
@@ -75,12 +62,12 @@ export class Jau {
     }
   }
 
-  private async getProductName(): Promise<string> {
+  protected async getProductName(): Promise<string> {
     const element = await this.waitForElement(By.className("product-name"));
     return element.getText();
   }
 
-  private async getProductPrice(): Promise<string> {
+  protected async getProductPrice(): Promise<string> {
     const div = await this.waitForElement(
       By.className("prices-add-to-cart-actions")
     );
@@ -88,7 +75,7 @@ export class Jau {
     return element.getText();
   }
 
-  private async getProductUnit(): Promise<string> {
+  protected async getProductUnit(): Promise<string> {
     return "Não Preenchido";
   }
 
